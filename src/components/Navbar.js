@@ -44,13 +44,43 @@ function Navbar() {
   const { dark, toggleTheme } = theme;
 
   const navLinks = [
-    { name: "Home", href: "#home" },
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Experience", href: "#experience" },
-    { name: "Projects", href: "#projects" },
-    { name: "Contact", href: "#contact" },
+    { name: "Home", href: "home" },
+    { name: "About", href: "about" },
+    { name: "Skills", href: "skills" },
+    { name: "Experience", href: "experience" },
+    { name: "Projects", href: "projects" },
+    { name: "Contact", href: "contact" },
   ];
+
+  // Smoothly scroll to section with navbar offset, preventing mobile drawer collapse from cancelling scroll
+  const handleNavClick = (e, href) => {
+    e.preventDefault();
+    const targetId = href.replace("#", "");
+    const wasMobileOpen = mobileMenuOpen;
+
+    if (wasMobileOpen) {
+      setMobileMenuOpen(false);
+    }
+
+    const scrollToSection = () => {
+      const target = document.getElementById(targetId);
+      if (target) {
+        const navOffset = 76;
+        const elementPosition = target.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: Math.max(0, elementPosition - navOffset),
+          behavior: "smooth",
+        });
+        window.history.pushState(null, "", href);
+      }
+    };
+
+    if (wasMobileOpen) {
+      setTimeout(scrollToSection, 150);
+    } else {
+      scrollToSection();
+    }
+  };
 
   return (
     <nav
@@ -65,6 +95,7 @@ function Navbar() {
         {/* Brand Logo & Name */}
         <a
           href="#home"
+          onClick={(e) => handleNavClick(e, "#home")}
           className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer"
         >
           <img
@@ -88,6 +119,7 @@ function Navbar() {
             <li key={idx}>
               <a
                 href={link.href}
+                onClick={(e) => handleNavClick(e, link.href)}
                 className="hover:text-cyan-500 transition-colors duration-200 py-1"
               >
                 {link.name}
@@ -105,7 +137,7 @@ function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Official GitHub Profile"
-            title="Official GitHub Profile"
+            title="Official GitHub Profile (@PrathmeshPisal1108)"
             className="p-2 sm:p-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-gray-200 hover:text-cyan-500 hover:bg-gray-200 dark:hover:bg-slate-700 transition-all duration-200 border border-gray-200 dark:border-slate-700"
           >
             <FaGithub className="text-base sm:text-lg" />
@@ -113,6 +145,7 @@ function Navbar() {
 
           {/* Theme Toggle Button */}
           <button
+            type="button"
             onClick={toggleTheme}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             title={dark ? "Switch to light mode" : "Switch to dark mode"}
@@ -128,6 +161,7 @@ function Navbar() {
           {/* Contact Me CTA (Desktop only) */}
           <a
             href="#contact"
+            onClick={(e) => handleNavClick(e, "#contact")}
             className="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold shadow-md shadow-cyan-500/20 transition-all duration-200 hover:-translate-y-0.5"
           >
             <span>Let's Talk</span>
@@ -136,8 +170,10 @@ function Navbar() {
 
           {/* Mobile Hamburger Toggle Button */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
             className="md:hidden p-2 sm:p-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-gray-200 hover:text-cyan-500 transition-colors border border-gray-200 dark:border-slate-700 cursor-pointer"
           >
             {mobileMenuOpen ? (
@@ -162,13 +198,13 @@ function Navbar() {
             className="md:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-gray-200 dark:border-slate-800 overflow-hidden shadow-xl"
           >
             <div className="px-5 py-6 space-y-4">
-              <ul className="space-y-3">
+              <ul className="space-y-1">
                 {navLinks.map((link, idx) => (
                   <li key={idx}>
                     <a
                       href={link.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-cyan-500 py-1.5 border-b border-gray-100 dark:border-slate-800/60 transition-colors"
+                      onClick={(e) => handleNavClick(e, link.href)}
+                      className="block text-base font-semibold text-gray-800 dark:text-gray-200 hover:text-cyan-500 active:text-cyan-500 py-3 px-2 rounded-lg hover:bg-gray-100/70 dark:hover:bg-slate-800/60 border-b border-gray-100 dark:border-slate-800/60 transition-colors"
                     >
                       {link.name}
                     </a>
@@ -179,18 +215,19 @@ function Navbar() {
               {/* Mobile Menu Action Area */}
               <div className="pt-3 flex flex-col gap-3">
                 <a
-                  href="https://github.com/pisal2005"
+                  href="https://github.com/PrathmeshPisal1108"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-gray-900 dark:bg-slate-800 text-white font-semibold text-sm border border-gray-700/60"
                 >
                   <FaGithub className="text-base" />
-                  <span>GitHub (@pisal2005)</span>
+                  <span>GitHub (@PrathmeshPisal1108)</span>
                 </a>
 
                 <a
                   href="#contact"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleNavClick(e, "#contact")}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-cyan-500 text-white font-bold text-sm shadow-md shadow-cyan-500/25"
                 >
                   <span>Contact Me</span>
